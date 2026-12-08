@@ -1,5 +1,6 @@
 import io
 import os
+import re
 import uuid
 import qrcode
 from fastapi import APIRouter, Form, Depends, HTTPException, Response
@@ -29,6 +30,17 @@ def get_preview_image(filename: str):
     file_path = os.path.join(scanner_service.scans_dir, filename)
     if not os.path.exists(file_path):
         raise HTTPException(status_code=404, detail="Preview image not found")
+    return FileResponse(file_path, media_type="image/png")
+
+@router.get("/page/{scan_id}")
+def get_scanned_page(scan_id: str):
+    """Full-resolution image of a finished scan, used to print it."""
+    if not re.fullmatch(r"(scan|idscan)-[0-9a-f]{8}", scan_id):
+        raise HTTPException(status_code=404, detail="Scan not found")
+    suffix = "_page.png" if scan_id.startswith("idscan-") else "_preview.png"
+    file_path = os.path.join(scanner_service.scans_dir, scan_id + suffix)
+    if not os.path.exists(file_path):
+        raise HTTPException(status_code=404, detail="Scan not found")
     return FileResponse(file_path, media_type="image/png")
 
 @router.get("/qr/{scan_id}")

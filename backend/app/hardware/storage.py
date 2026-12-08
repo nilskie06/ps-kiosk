@@ -18,15 +18,11 @@ class StorageService:
         with open(target_path, "wb") as f:
             f.write(file_object.read())
 
-        # Page count estimation
-        pages = 3 if ext.lower() == ".pdf" else 1
-
         return {
             "success": True,
             "original_filename": filename,
             "saved_filename": unique_filename,
-            "file_path": target_path,
-            "estimated_pages": pages
+            "file_path": target_path
         }
 
     def list_usb_files(self) -> List[dict]:

@@ -1,8 +1,13 @@
 <template>
-  <div class="transactions-container">
-    <h2>📜 Transaction Audit Logs</h2>
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <h1>Transactions</h1>
+        <p>History of every job processed by the kiosk</p>
+      </div>
+    </div>
 
-    <div class="kiosk-card">
+    <div class="kiosk-card table-card">
       <table class="data-table">
         <thead>
           <tr>
@@ -10,23 +15,23 @@
             <th>Service</th>
             <th>Pages</th>
             <th>Amount (₱)</th>
-            <th>Payment Status</th>
-            <th>Job Status</th>
+            <th>Payment</th>
+            <th>Job</th>
             <th>Timestamp</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="tx in transactions" :key="tx.id">
-            <td><strong>{{ tx.transaction_code }}</strong></td>
-            <td>{{ tx.service_type }}</td>
-            <td>{{ tx.pages }}</td>
-            <td>₱{{ tx.amount.toFixed(2) }}</td>
-            <td><span class="badge badge-online">{{ tx.payment_status }}</span></td>
-            <td><span class="badge badge-online">{{ tx.job_status }}</span></td>
-            <td>{{ new Date(tx.created_at).toLocaleString() }}</td>
+            <td data-label="Code"><strong class="code">{{ tx.transaction_code }}</strong></td>
+            <td data-label="Service">{{ tx.service_type }}</td>
+            <td data-label="Pages">{{ tx.pages }}</td>
+            <td data-label="Amount">₱{{ tx.amount.toFixed(2) }}</td>
+            <td data-label="Payment"><span class="badge badge-online cap">{{ tx.payment_status }}</span></td>
+            <td data-label="Job"><span class="badge badge-online cap">{{ tx.job_status }}</span></td>
+            <td data-label="Time">{{ new Date(tx.created_at).toLocaleString() }}</td>
           </tr>
           <tr v-if="transactions.length === 0">
-            <td colspan="7" style="text-align: center; color: var(--text-muted);">No transactions recorded yet.</td>
+            <td colspan="7" class="empty-cell">No transactions recorded yet.</td>
           </tr>
         </tbody>
       </table>
@@ -51,18 +56,5 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.transactions-container {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-}
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.data-table th, .data-table td {
-  padding: 1rem;
-  text-align: left;
-  border-bottom: 1px solid var(--border);
-}
+.code { white-space: nowrap; }
 </style>

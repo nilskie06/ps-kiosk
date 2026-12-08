@@ -1,11 +1,13 @@
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
+from pypdf import PdfReader
 from app.database.session import get_db
 from app.hardware.printer import printer_service
 from app.hardware.storage import storage_service
-from app.models.models import Transaction, MachineStatus, Setting
+from app.models.models import Transaction, MachineStatus, Setting, Log
 import uuid
+import os
 
 router = APIRouter(prefix="/api/printer", tags=["Printer"])
 
@@ -25,6 +27,33 @@ def get_printer_status():
 @router.post("/test")
 def test_printer():
     active = printer_service.get_active_printer()
+    
+    # Create a temporary test print file
+    test_file_path = os.path.join(storage_service.upload_dir, "test_print_page.txt")
+    try:
+        with open(test_file_path, "w", encoding="utf-8") as f:
+            f.write("========================================\n")
+            f.write("         KIOSK PRINTER TEST PAGE        \n")
+            f.write("========================================\n")
+            f.write(f"Printer Name: {active['name']}\n")
+            f.write(f"Printer ID:   {active['id']}\n")
+            f.write(f"Protocol:     {active.get('protocol', 'N/A')}\n")
+            f.write(f"Paper Level:  {printer_service.paper_level}%\n")
+            f.write(f"Ink Level:    {printer_service.ink_level}%\n")
+            f.write("========================================\n")
+            f.write("If you can see this page, the printer connection is working successfully!\n")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to create test page file: {e}")
+        
+    result = printer_service.print_document(
+        file_path=test_file_path,
+        pages=1,
+        copies=1
+    )
+    
+    if not result["success"]:
+        raise HTTPException(status_code=500, detail="Test print failed to dispatch")
+        
     return {
         "success": True,
         "active_printer": active["name"],
@@ -75,6 +104,19 @@ def add_network_printer(req: NetworkPrinterCreateRequest, db: Session = Depends(
     )
     return res
 
+@router.post("/page-count")
+def count_pdf_pages(file: UploadFile = File(...)):
+    try:
+        reader = PdfReader(file.file)
+        if reader.is_encrypted:
+            reader.decrypt("")  # opens PDFs that only restrict editing/copying
+        pages = len(reader.pages)
+    except Exception:
+        raise HTTPException(status_code=400, detail="This PDF is damaged or password-protected.")
+    if pages < 1:
+        raise HTTPException(status_code=400, detail="This PDF has no pages.")
+    return {"success": True, "pages": pages}
+
 @router.post("/print")
 def print_document(
     file: UploadFile = File(...),
@@ -111,6 +153,9 @@ def print_document(
             machine.paper_level = printer_service.paper_level
             machine.ink_level = printer_service.ink_level
 
+        db.commit()
+    else:
+        db.add(Log(level="ERROR", module="Printer", message=f"Print failed: {result['error']}"[:500]))
         db.commit()
 
     return result

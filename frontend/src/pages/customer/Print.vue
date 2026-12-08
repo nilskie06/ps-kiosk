@@ -1,6 +1,6 @@
 <template>
-  <div class="print-redirect">
-    <p>Redirecting to upload...</p>
+  <div class="center-stage">
+    <p class="muted">Redirecting to upload…</p>
   </div>
 </template>
 

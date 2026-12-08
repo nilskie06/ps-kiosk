@@ -5,6 +5,7 @@ from app.config.config import settings
 from app.database.session import engine, Base, SessionLocal
 from app.models import models
 from app.services.auth_service import hash_password
+from app.hardware.printer import printer_service
 
 # Import routers
 from app.routers import auth, dashboard, pricing, transactions, printer, scanner, payment, settings as settings_router, coin, logs, reports
@@ -65,6 +66,16 @@ def init_db():
     db.close()
 
 init_db()
+
+def restore_selected_printer():
+    """Use the printer chosen in the admin panel, not just the first one listed."""
+    db = SessionLocal()
+    setting = db.query(models.Setting).filter(models.Setting.key == "selected_printer_id").first()
+    if setting and setting.value:
+        printer_service.select_printer(setting.value)
+    db.close()
+
+restore_selected_printer()
 
 app = FastAPI(
     title=settings.APP_NAME,

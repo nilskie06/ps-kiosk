@@ -1,138 +1,107 @@
 <template>
-  <div class="photocopy-container">
-    <div class="header-section">
-      <router-link to="/" class="kiosk-btn kiosk-btn-secondary back-btn">← Back</router-link>
-      <h2>📋 Self-Service Document Photocopying</h2>
+  <div class="page">
+    <div class="page-header with-back">
+      <router-link to="/" class="kiosk-btn kiosk-btn-ghost back-btn"><Icon name="arrow-left" /> Back</router-link>
+      <div>
+        <h1>Photocopy</h1>
+        <p>Set your options, then scan the original</p>
+      </div>
     </div>
 
-    <div class="grid-layout">
+    <div class="split">
       <!-- Left Panel: Copy Settings & Controls -->
-      <div class="kiosk-card settings-panel">
-        <h3>Photocopy Options</h3>
+      <div class="kiosk-card">
+        <h3 class="card-title">Copy options</h3>
 
-        <!-- Mode selector -->
         <div class="option-group">
-          <label>Copy Mode</label>
-          <div class="toggle-buttons">
-            <button 
-              class="kiosk-btn" 
-              :class="copyMode === 'standard' ? 'kiosk-btn-primary' : 'kiosk-btn-secondary'"
-              @click="setCopyMode('standard')">
-              📄 Standard Copy
-            </button>
-            <button 
-              class="kiosk-btn" 
-              :class="copyMode === 'id_card' ? 'kiosk-btn-primary' : 'kiosk-btn-secondary'"
-              @click="setCopyMode('id_card')">
-              🪪 ID 2-in-1 Copy
-            </button>
+          <label>Copy mode</label>
+          <div class="segmented">
+            <button class="segment" :class="{ active: copyMode === 'standard' }" @click="setCopyMode('standard')">Standard copy</button>
+            <button class="segment" :class="{ active: copyMode === 'id_card' }" @click="setCopyMode('id_card')">ID 2-in-1</button>
           </div>
         </div>
 
-        <!-- Color Mode -->
         <div class="option-group">
-          <label>Color Mode</label>
-          <div class="toggle-buttons">
-            <button 
-              class="kiosk-btn" 
-              :class="!isColor ? 'kiosk-btn-primary' : 'kiosk-btn-secondary'"
-              @click="setColor(false)">
-              Black & White
-            </button>
-            <button 
-              class="kiosk-btn" 
-              :class="isColor ? 'kiosk-btn-primary' : 'kiosk-btn-secondary'"
-              @click="setColor(true)">
-              Full Color
-            </button>
+          <label>Color mode</label>
+          <div class="segmented">
+            <button class="segment" :class="{ active: !isColor }" @click="setColor(false)">Black &amp; White</button>
+            <button class="segment" :class="{ active: isColor }" @click="setColor(true)">Full color</button>
           </div>
         </div>
 
-        <!-- Print Sides -->
         <div class="option-group">
-          <label>Print Sides</label>
-          <div class="toggle-buttons">
-            <button 
-              class="kiosk-btn" 
-              :class="!isDuplex ? 'kiosk-btn-primary' : 'kiosk-btn-secondary'"
-              @click="setDuplex(false)">
-              Single-Sided
-            </button>
-            <button 
-              class="kiosk-btn" 
-              :class="isDuplex ? 'kiosk-btn-primary' : 'kiosk-btn-secondary'"
-              @click="setDuplex(true)">
-              Back-to-Back (Duplex)
-            </button>
+          <label>Print sides</label>
+          <div class="segmented">
+            <button class="segment" :class="{ active: !isDuplex }" @click="setDuplex(false)">Single-sided</button>
+            <button class="segment" :class="{ active: isDuplex }" @click="setDuplex(true)">Back-to-back</button>
           </div>
         </div>
 
-        <!-- Copies -->
         <div class="option-group">
-          <label>Number of Copies</label>
-          <div class="counter-control">
-            <button class="count-btn" @click="changeCopies(-1)">-</button>
-            <span class="count-val">{{ copies }}</span>
-            <button class="count-btn" @click="changeCopies(1)">+</button>
+          <label>Copies</label>
+          <div class="stepper">
+            <button aria-label="Fewer copies" @click="changeCopies(-1)" :disabled="copies <= 1"><Icon name="minus" :size="22" /></button>
+            <output>{{ copies }}</output>
+            <button aria-label="More copies" @click="changeCopies(1)"><Icon name="plus" :size="22" /></button>
           </div>
         </div>
 
-        <!-- Action Button -->
-        <button 
+        <!-- Action Button (Standard) -->
+        <button
           v-if="copyMode === 'standard'"
-          class="kiosk-btn kiosk-btn-primary action-scan-btn"
+          class="kiosk-btn kiosk-btn-primary kiosk-btn-lg btn-block"
+          :class="{ 'is-loading': isScanning }"
           :disabled="isScanning"
           @click="startStandardCopy">
-          {{ isScanning ? 'Scanning Original...' : '📷 Scan & Prepare Copy' }}
+          <template v-if="!isScanning"><Icon name="scan" /> Scan &amp; prepare copy</template>
         </button>
 
-        <div v-else class="id-scan-flow">
-          <button 
-            class="kiosk-btn kiosk-btn-secondary id-side-btn" 
-            :disabled="isScanning"
-            @click="scanIdSide('front')">
-            {{ isScanning && currentSide === 'front' ? 'Scanning Front...' : '📷 Scan Front Side' }}
-          </button>
-          <button 
-            class="kiosk-btn kiosk-btn-secondary id-side-btn" 
-            :disabled="isScanning || !frontScanned"
-            @click="scanIdSide('back')">
-            {{ isScanning && currentSide === 'back' ? 'Scanning Back...' : '📷 Scan Back Side' }}
-          </button>
-          <button 
-            class="kiosk-btn kiosk-btn-primary action-scan-btn" 
+        <!-- ID Card Scan Flow -->
+        <div v-else class="id-flow">
+          <div class="id-sides">
+            <button class="kiosk-btn kiosk-btn-secondary" :disabled="isScanning" @click="scanIdSide('front')">
+              <Icon :name="frontScanned ? 'check' : 'scan'" />
+              {{ isScanning && currentSide === 'front' ? 'Scanning front…' : 'Scan front' }}
+            </button>
+            <button class="kiosk-btn kiosk-btn-secondary" :disabled="isScanning || !frontScanned" @click="scanIdSide('back')">
+              <Icon :name="backScanned ? 'check' : 'scan'" />
+              {{ isScanning && currentSide === 'back' ? 'Scanning back…' : 'Scan back' }}
+            </button>
+          </div>
+          <button
+            class="kiosk-btn kiosk-btn-primary kiosk-btn-lg btn-block"
+            :class="{ 'is-loading': isScanning }"
             :disabled="!frontScanned || !backScanned || isScanning"
             @click="mergeIdCopy">
-            ✨ Merge & Prepare 2-in-1 Copy
+            <template v-if="!isScanning">Merge &amp; prepare 2-in-1 copy</template>
           </button>
         </div>
       </div>
 
       <!-- Right Panel: Live Copy Preview & Summary -->
-      <div class="kiosk-card preview-panel">
-        <h3>Photocopy Live Preview</h3>
+      <div class="kiosk-card">
+        <h3 class="card-title">Copy preview</h3>
 
-        <div v-if="previewUrl" class="preview-display">
+        <div v-if="previewUrl">
           <img :src="previewUrl" alt="Photocopy Live Preview" class="preview-img" />
-          <div class="cost-box">
-            <div class="cost-row">
-              <span>Total Copies Required:</span>
-              <strong>{{ copies }}</strong>
-            </div>
-            <div class="cost-row highlight">
-              <span>Total Photocopy Fee:</span>
-              <span class="total-price">{{ kiosk.currencySymbol }}{{ calculatedCost.toFixed(2) }}</span>
-            </div>
+          <div class="detail-row">
+            <span>Total copies</span>
+            <strong>{{ copies }}</strong>
           </div>
-          <button class="kiosk-btn kiosk-btn-success pay-btn" @click="proceedToPayment">
-            Proceed to Payment & Physical Print →
+          <div class="detail-row total">
+            <span>Total fee</span>
+            <strong>{{ kiosk.currencySymbol }}{{ calculatedCost.toFixed(2) }}</strong>
+          </div>
+          <button class="kiosk-btn kiosk-btn-primary kiosk-btn-lg btn-block" :disabled="!scanId" @click="proceedToPayment">
+            <template v-if="scanId">Proceed to payment <Icon name="arrow-right" /></template>
+            <template v-else>Scan both sides and merge first</template>
           </button>
         </div>
 
-        <div v-else class="empty-preview">
-          <span class="preview-icon">📋</span>
-          <p>Place original document face-down on scanner glass</p>
-          <span class="hint">Tap "Scan & Prepare Copy" to generate live preview</span>
+        <div v-else class="empty-state tall">
+          <span class="icon-tile"><Icon name="copy" :size="28" /></span>
+          <strong>Place your original face down on the glass</strong>
+          <p>Then tap “Scan &amp; prepare copy”</p>
         </div>
       </div>
     </div>
@@ -144,6 +113,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useKioskStore } from '../../stores/kiosk'
 import { useRouter } from 'vue-router'
 import api from '../../services/api'
+import { showError } from '../../utils/swal'
 
 const kiosk = useKioskStore()
 const router = useRouter()
@@ -157,6 +127,7 @@ const isScanning = ref(false)
 const previewUrl = ref('')
 const currentSide = ref('')
 const sessionId = ref('')
+const scanId = ref('') // set once there is a complete page to copy
 const frontScanned = ref(false)
 const backScanned = ref(false)
 
@@ -171,15 +142,11 @@ const setCopyMode = (mode: 'standard' | 'id_card') => {
   frontScanned.value = false
   backScanned.value = false
   sessionId.value = ''
+  scanId.value = ''
 }
 
-const setColor = (val: boolean) => {
-  isColor.value = val
-}
-
-const setDuplex = (val: boolean) => {
-  isDuplex.value = val
-}
+const setColor = (val: boolean) => { isColor.value = val }
+const setDuplex = (val: boolean) => { isDuplex.value = val }
 
 const changeCopies = (delta: number) => {
   if (copies.value + delta >= 1) {
@@ -199,6 +166,7 @@ const calculatedCost = computed(() => {
 
 const startStandardCopy = async () => {
   isScanning.value = true
+  scanId.value = ''
   try {
     const formData = new FormData()
     formData.append('dpi', '300')
@@ -206,15 +174,18 @@ const startStandardCopy = async () => {
     formData.append('amount', calculatedCost.value.toString())
 
     const res = await api.post('/scanner/scan', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 90000
     })
 
+    if (!res.data.success) throw new Error(res.data.message)
     if (res.data.success) {
       previewUrl.value = res.data.preview_url
-      kiosk.transactionCode = res.data.scan_id
+      scanId.value = res.data.scan_id
     }
   } catch (err) {
     console.error('Failed to scan document for photocopy', err)
+    showError('Scan failed', (err as Error).message)
   } finally {
     isScanning.value = false
   }
@@ -223,6 +194,7 @@ const startStandardCopy = async () => {
 const scanIdSide = async (side: 'front' | 'back') => {
   isScanning.value = true
   currentSide.value = side
+  scanId.value = ''
   try {
     const formData = new FormData()
     formData.append('side', side)
@@ -231,9 +203,11 @@ const scanIdSide = async (side: 'front' | 'back') => {
     }
 
     const res = await api.post('/scanner/scan-id-side', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 90000
     })
 
+    if (!res.data.success) throw new Error(res.data.message)
     if (res.data.success) {
       sessionId.value = res.data.session_id
       if (side === 'front') {
@@ -245,6 +219,7 @@ const scanIdSide = async (side: 'front' | 'back') => {
     }
   } catch (err) {
     console.error(`Failed to scan ${side} side for ID photocopy`, err)
+    showError('Scan failed', (err as Error).message)
   } finally {
     isScanning.value = false
     currentSide.value = ''
@@ -260,167 +235,55 @@ const mergeIdCopy = async () => {
     formData.append('amount', calculatedCost.value.toString())
 
     const res = await api.post('/scanner/merge-id', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 90000
     })
 
+    if (!res.data.success) throw new Error(res.data.message)
     if (res.data.success) {
       previewUrl.value = res.data.preview_url
-      kiosk.transactionCode = res.data.scan_id
+      scanId.value = res.data.scan_id
     }
   } catch (err) {
     console.error('Failed to merge ID card sides for photocopy', err)
+    showError('Could not combine the sides', (err as Error).message)
   } finally {
     isScanning.value = false
   }
 }
 
-const proceedToPayment = () => {
-  kiosk.serviceType = 'print'
+const proceedToPayment = async () => {
+  // Stays a photocopy job so that Payment keeps charging photocopy rates
+  kiosk.serviceType = 'photocopy'
   kiosk.isColor = isColor.value
   kiosk.isDuplex = isDuplex.value
   kiosk.copies = copies.value
-  kiosk.calculatedCost = calculatedCost.value
+  try {
+    await kiosk.useScannedPage(scanId.value)
+  } catch (err) {
+    console.error('Failed to load the scanned page', err)
+    showError('Scan not available', 'Please scan your original again.')
+    return
+  }
   router.push('/payment')
 }
 </script>
 
 <style scoped>
-.photocopy-container {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-}
-.header-section {
-  display: flex;
-  align-items: center;
-  gap: 2rem;
-}
-.back-btn {
-  padding: 0.75rem 1.5rem;
-  font-size: 1rem;
-}
-.grid-layout {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 2.5rem;
-}
-.settings-panel h3, .preview-panel h3 {
-  font-size: 1.4rem;
-  color: var(--accent);
-  margin-bottom: 1.5rem;
-}
-.option-group {
-  margin-bottom: 1.5rem;
-}
-.option-group label {
-  display: block;
-  font-size: 1.05rem;
-  color: var(--text-muted);
-  margin-bottom: 0.65rem;
-}
-.toggle-buttons {
-  display: flex;
-  gap: 1rem;
-}
-.toggle-buttons .kiosk-btn {
-  flex: 1;
-  padding: 0.85rem 1rem;
-  font-size: 1rem;
-}
-.counter-control {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-}
-.count-btn {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-md);
-  background: var(--bg-input);
-  border: 1px solid var(--border);
-  color: white;
-  font-size: 1.4rem;
-  cursor: pointer;
-}
-.count-val {
-  font-size: 1.6rem;
-  font-weight: 700;
-}
-.action-scan-btn {
-  width: 100%;
-  padding: 1.15rem;
-  font-size: 1.15rem;
-  margin-top: 1rem;
-}
-.id-scan-flow {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-  margin-top: 1rem;
-}
-.id-side-btn {
-  padding: 0.85rem;
-  font-size: 1rem;
-}
-.preview-display {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
+.id-flow { display: flex; flex-direction: column; gap: 0.75rem; }
+.id-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 .preview-img {
   width: 100%;
   max-height: 400px;
+  margin-bottom: 0.75rem;
   object-fit: contain;
+  background: #eef1f6;
   border-radius: var(--radius-md);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-  background: #fff;
 }
-.cost-box {
-  background: var(--bg-input);
-  padding: 1.25rem;
-  border-radius: var(--radius-md);
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-.cost-row {
-  display: flex;
-  justify-content: space-between;
-  font-size: 1.05rem;
-}
-.total-price {
-  font-size: 2rem;
-  font-weight: 800;
-  color: var(--success);
-}
-.pay-btn {
-  width: 100%;
-  padding: 1.15rem;
-}
-.empty-preview {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 380px;
-  color: var(--text-muted);
-  gap: 1rem;
-  border: 2px dashed var(--border);
-  border-radius: var(--radius-md);
-  padding: 2rem;
-  text-align: center;
-}
-.preview-icon {
-  font-size: 4rem;
-}
-
-@media (max-width: 900px) {
-  .grid-layout {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-  .toggle-buttons {
-    flex-direction: column;
-  }
+.total { margin-bottom: 1rem; }
+.total strong { font-size: 1.85rem; color: var(--primary-text); }
+.tall { min-height: 420px; }
+@media (max-width: 700px) {
+  .tall { min-height: 240px; }
 }
 </style>

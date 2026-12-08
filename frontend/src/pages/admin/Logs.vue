@@ -1,17 +1,16 @@
 <template>
-  <div class="logs-container">
-    <div class="header">
-      <h2>📋 System Event & Hardware Logs</h2>
-      <p>Audit trail of hardware status, system startup, transactions, and diagnostics</p>
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <h1>System logs</h1>
+        <p>Audit trail of hardware, startup, transactions and diagnostics</p>
+      </div>
+      <button class="kiosk-btn kiosk-btn-secondary kiosk-btn-sm" @click="loadLogs">
+        <Icon name="refresh" :size="18" /> Refresh
+      </button>
     </div>
 
-    <div class="kiosk-card">
-      <div class="table-header-bar">
-        <button class="kiosk-btn kiosk-btn-secondary refresh-btn" @click="loadLogs">
-          🔄 Refresh Logs
-        </button>
-      </div>
-
+    <div class="kiosk-card table-card">
       <table class="data-table">
         <thead>
           <tr>
@@ -24,16 +23,14 @@
         </thead>
         <tbody>
           <tr v-for="log in logs" :key="log.id">
-            <td>#{{ log.id }}</td>
-            <td>
-              <span class="badge" :class="getBadgeClass(log.level)">{{ log.level }}</span>
-            </td>
-            <td><strong>{{ log.module || 'System' }}</strong></td>
-            <td>{{ log.message }}</td>
-            <td>{{ new Date(log.timestamp).toLocaleString() }}</td>
+            <td data-label="ID">#{{ log.id }}</td>
+            <td data-label="Level"><span class="badge cap" :class="getBadgeClass(log.level)">{{ log.level.toLowerCase() }}</span></td>
+            <td data-label="Module"><strong>{{ log.module || 'System' }}</strong></td>
+            <td data-label="Message" class="wide">{{ log.message }}</td>
+            <td data-label="Time">{{ new Date(log.timestamp).toLocaleString() }}</td>
           </tr>
           <tr v-if="logs.length === 0">
-            <td colspan="5" style="text-align: center; color: var(--text-muted);">No log records found.</td>
+            <td colspan="5" class="empty-cell">No log records found.</td>
           </tr>
         </tbody>
       </table>
@@ -72,35 +69,3 @@ const loadLogs = async () => {
 
 onMounted(loadLogs)
 </script>
-
-<style scoped>
-.logs-container {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-}
-.header h2 {
-  font-size: 2rem;
-}
-.header p {
-  color: var(--text-muted);
-}
-.table-header-bar {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 1rem;
-}
-.refresh-btn {
-  padding: 0.5rem 1rem;
-  font-size: 0.9rem;
-}
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.data-table th, .data-table td {
-  padding: 1rem;
-  text-align: left;
-  border-bottom: 1px solid var(--border);
-}
-</style>

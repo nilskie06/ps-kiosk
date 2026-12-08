@@ -1,11 +1,11 @@
 import Swal from 'sweetalert2'
 
-// Custom dark kiosk themed SweetAlert2 instance
+// Custom kiosk themed SweetAlert2 instance
 const kioskSwal = Swal.mixin({
-  background: '#1e293b',
-  color: '#f8fafc',
-  confirmButtonColor: '#2563eb',
-  cancelButtonColor: '#334155',
+  background: '#ffffff',
+  color: 'var(--text-main)',
+  confirmButtonColor: 'var(--primary)',
+  cancelButtonColor: '#667085',
   customClass: {
     popup: 'kiosk-swal-popup',
     title: 'kiosk-swal-title',

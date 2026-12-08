@@ -1,113 +1,111 @@
 <template>
-  <div class="scan-container">
-    <div class="header-section">
-      <router-link to="/" class="kiosk-btn kiosk-btn-secondary back-btn">← Back</router-link>
-      <h2>Document & ID Card Scanner</h2>
+  <div class="page">
+    <div class="page-header with-back">
+      <router-link to="/" class="kiosk-btn kiosk-btn-ghost back-btn"><Icon name="arrow-left" /> Back</router-link>
+      <div>
+        <h1>Scan a document</h1>
+        <p>Documents and ID cards, saved as PDF</p>
+      </div>
     </div>
 
     <!-- Mode Selector Bar -->
-    <div class="mode-tabs">
-      <button 
-        class="mode-btn" 
-        :class="{ active: scanMode === 'document' }"
-        @click="setMode('document')">
-        📄 Standard Document Scan
+    <div class="segmented fit">
+      <button class="segment row" :class="{ active: scanMode === 'document' }" @click="setMode('document')">
+        <Icon name="file" /> Standard document
       </button>
-      <button 
-        class="mode-btn" 
-        :class="{ active: scanMode === 'id_card' }"
-        @click="setMode('id_card')">
-        🪪 ID Card Copy (Front & Back 2-in-1)
+      <button class="segment row" :class="{ active: scanMode === 'id_card' }" @click="setMode('id_card')">
+        <Icon name="idcard" /> ID card 2-in-1
       </button>
     </div>
 
-    <div class="grid-layout">
+    <div class="split">
       <!-- Left Panel: Scanner Controls -->
-      <div class="kiosk-card scan-instructions">
-        <!-- Standard Document Mode Instructions -->
+      <div class="kiosk-card">
+        <!-- Standard Document Mode -->
         <template v-if="scanMode === 'document'">
-          <h3>Standard Document Scan</h3>
-          <ol class="steps-list">
+          <h3 class="card-title">How to scan</h3>
+          <ol class="steps">
             <li>Lift the scanner glass lid.</li>
-            <li>Place your document face down aligned to top-left corner.</li>
-            <li>Close lid and tap <strong>Start Scan</strong> below.</li>
+            <li>Place your document face down, aligned to the top-left corner.</li>
+            <li><span>Close the lid and tap <strong>Start scan</strong>.</span></li>
           </ol>
 
-          <button 
-            class="kiosk-btn kiosk-btn-primary scan-btn" 
-            :disabled="isScanning" 
+          <button
+            class="kiosk-btn kiosk-btn-primary kiosk-btn-lg btn-block"
+            :class="{ 'is-loading': isScanning }"
+            :disabled="isScanning"
             @click="startStandardScan">
-            {{ isScanning ? 'Scanning Page...' : `📷 Start Scan (${kiosk.currencySymbol}${kiosk.scanRate.toFixed(2)})` }}
+            <template v-if="!isScanning">
+              <Icon name="scan" /> Start scan · {{ kiosk.currencySymbol }}{{ kiosk.scanRate.toFixed(2) }}
+            </template>
           </button>
         </template>
 
-        <!-- ID Card Mode Instructions -->
+        <!-- ID Card Mode -->
         <template v-else>
-          <h3>ID Card 2-in-1 Copy</h3>
-          <p class="id-subtitle">Scans Front and Back sides onto 1 single page</p>
+          <h3 class="card-title">ID card 2-in-1</h3>
+          <p class="muted intro">Front and back are placed on a single page</p>
 
           <div class="id-steps">
-            <div class="id-step-box" :class="{ active: idStep === 1, done: frontScanned }">
-              <span class="step-num">1</span>
-              <div>
-                <h4>Place Front Side of ID</h4>
-                <p>Align face down on scanner glass</p>
-                <button 
-                  class="kiosk-btn kiosk-btn-secondary mini-btn" 
-                  :disabled="isScanning"
-                  @click="scanIdSide('front')">
-                  {{ isScanning && currentSide === 'front' ? 'Scanning Front...' : '📷 Scan Front Side' }}
-                </button>
+            <div class="id-step" :class="{ active: idStep === 1, done: frontScanned }">
+              <span class="num"><Icon v-if="frontScanned" name="check" :size="18" /><template v-else>1</template></span>
+              <div class="body">
+                <h4>Front side</h4>
+                <p class="muted">Place face down on the glass</p>
               </div>
+              <button class="kiosk-btn kiosk-btn-secondary kiosk-btn-sm" :disabled="isScanning" @click="scanIdSide('front')">
+                {{ isScanning && currentSide === 'front' ? 'Scanning…' : 'Scan front' }}
+              </button>
             </div>
 
-            <div class="id-step-box" :class="{ active: idStep === 2, done: backScanned }">
-              <span class="step-num">2</span>
-              <div>
-                <h4>Flip & Place Back Side of ID</h4>
-                <p>Flip ID card over on glass</p>
-                <button 
-                  class="kiosk-btn kiosk-btn-secondary mini-btn" 
-                  :disabled="isScanning || !frontScanned"
-                  @click="scanIdSide('back')">
-                  {{ isScanning && currentSide === 'back' ? 'Scanning Back...' : '📷 Scan Back Side' }}
-                </button>
+            <div class="id-step" :class="{ active: idStep === 2, done: backScanned }">
+              <span class="num"><Icon v-if="backScanned" name="check" :size="18" /><template v-else>2</template></span>
+              <div class="body">
+                <h4>Back side</h4>
+                <p class="muted">Flip the card over</p>
               </div>
+              <button class="kiosk-btn kiosk-btn-secondary kiosk-btn-sm" :disabled="isScanning || !frontScanned" @click="scanIdSide('back')">
+                {{ isScanning && currentSide === 'back' ? 'Scanning…' : 'Scan back' }}
+              </button>
             </div>
           </div>
 
-          <button 
-            class="kiosk-btn kiosk-btn-primary scan-btn" 
+          <button
+            class="kiosk-btn kiosk-btn-primary kiosk-btn-lg btn-block"
+            :class="{ 'is-loading': isScanning }"
             :disabled="!frontScanned || !backScanned || isScanning"
             @click="mergeIdCard">
-            {{ isScanning ? 'Merging Both Sides...' : `✨ Merge & Generate Single Page (${kiosk.currencySymbol}${kiosk.scanRate.toFixed(2)})` }}
+            <template v-if="!isScanning">
+              Merge &amp; generate · {{ kiosk.currencySymbol }}{{ kiosk.scanRate.toFixed(2) }}
+            </template>
           </button>
         </template>
       </div>
 
       <!-- Right Panel: Live Visual Scan Preview -->
-      <div class="kiosk-card scan-preview-box">
-        <h3>Live Scanned Document Preview</h3>
+      <div class="kiosk-card">
+        <h3 class="card-title">Scan preview</h3>
 
-        <div v-if="previewUrl" class="preview-display">
+        <div v-if="previewUrl">
           <img :src="previewUrl" alt="Scanned Document Preview" class="preview-img" />
-          <div class="preview-footer">
-            <span class="cost-tag">Scan Fee: {{ kiosk.currencySymbol }}{{ kiosk.calculatedCost.toFixed(2) }}</span>
-            <div class="action-btn-group">
-              <button class="kiosk-btn kiosk-btn-secondary print-direct-btn" @click="printScannedDocument">
-                🖨️ Print Scanned Document Now
-              </button>
-              <button class="kiosk-btn kiosk-btn-success pay-btn" @click="proceedToPayment">
-                Save & Complete Scan →
-              </button>
-            </div>
+          <div class="detail-row fee">
+            <span>Scan fee</span>
+            <strong>{{ kiosk.currencySymbol }}{{ kiosk.calculatedCost.toFixed(2) }}</strong>
+          </div>
+          <div class="actions">
+            <button class="kiosk-btn kiosk-btn-secondary" @click="printScannedDocument">
+              <Icon name="printer" /> Print now
+            </button>
+            <button class="kiosk-btn kiosk-btn-primary" @click="proceedToPayment">
+              Save &amp; complete <Icon name="arrow-right" />
+            </button>
           </div>
         </div>
 
-        <div v-else class="empty-preview">
-          <span class="preview-placeholder-icon">🖨️</span>
-          <p>No document scanned yet</p>
-          <span class="hint">Scanned image preview will appear here before printing</span>
+        <div v-else class="empty-state tall">
+          <span class="icon-tile"><Icon name="scan" :size="28" /></span>
+          <strong>Nothing scanned yet</strong>
+          <p>Your preview will appear here</p>
         </div>
       </div>
     </div>
@@ -119,6 +117,7 @@ import { ref, onMounted } from 'vue'
 import { useKioskStore } from '../../stores/kiosk'
 import { useRouter } from 'vue-router'
 import api from '../../services/api'
+import { showError } from '../../utils/swal'
 
 const kiosk = useKioskStore()
 const router = useRouter()
@@ -127,7 +126,6 @@ const scanMode = ref<'document' | 'id_card'>('document')
 const isScanning = ref(false)
 const previewUrl = ref('')
 
-// ID Card Mode State
 const idStep = ref(1)
 const currentSide = ref('')
 const sessionId = ref('')
@@ -158,9 +156,11 @@ const startStandardScan = async () => {
     formData.append('amount', kiosk.scanRate.toString())
 
     const res = await api.post('/scanner/scan', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 90000
     })
 
+    if (!res.data.success) throw new Error(res.data.message)
     if (res.data.success) {
       previewUrl.value = res.data.preview_url
       kiosk.transactionCode = res.data.scan_id
@@ -169,6 +169,7 @@ const startStandardScan = async () => {
     }
   } catch (err) {
     console.error('Failed to execute scan', err)
+    showError('Scan failed', (err as Error).message)
   } finally {
     isScanning.value = false
   }
@@ -185,9 +186,11 @@ const scanIdSide = async (side: 'front' | 'back') => {
     }
 
     const res = await api.post('/scanner/scan-id-side', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 90000
     })
 
+    if (!res.data.success) throw new Error(res.data.message)
     if (res.data.success) {
       sessionId.value = res.data.session_id
       if (side === 'front') {
@@ -200,6 +203,7 @@ const scanIdSide = async (side: 'front' | 'back') => {
     }
   } catch (err) {
     console.error(`Failed to scan ${side} side of ID`, err)
+    showError('Scan failed', (err as Error).message)
   } finally {
     isScanning.value = false
     currentSide.value = ''
@@ -217,9 +221,11 @@ const mergeIdCard = async () => {
     formData.append('amount', kiosk.scanRate.toString())
 
     const res = await api.post('/scanner/merge-id', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 90000
     })
 
+    if (!res.data.success) throw new Error(res.data.message)
     if (res.data.success) {
       previewUrl.value = res.data.preview_url
       kiosk.transactionCode = res.data.scan_id
@@ -228,17 +234,21 @@ const mergeIdCard = async () => {
     }
   } catch (err) {
     console.error('Failed to merge ID card sides', err)
+    showError('Could not combine the sides', (err as Error).message)
   } finally {
     isScanning.value = false
   }
 }
 
-const printScannedDocument = () => {
-  // Transfer scanned document into print workflow
+const printScannedDocument = async () => {
   kiosk.serviceType = 'print'
-  kiosk.fileName = `Scanned_Doc_${kiosk.transactionCode || 'SCAN-01'}.pdf`
-  kiosk.pages = 1
-  kiosk.calculateTotalCost()
+  try {
+    await kiosk.useScannedPage(kiosk.transactionCode)
+  } catch (err) {
+    console.error('Failed to load the scanned page', err)
+    showError('Scan not available', 'Please scan your document again.')
+    return
+  }
   router.push('/preview')
 }
 
@@ -248,174 +258,71 @@ const proceedToPayment = () => {
 </script>
 
 <style scoped>
-.scan-container {
+.intro { margin: -0.9rem 0 1.25rem; }
+.steps { list-style: none; counter-reset: step; margin-bottom: 1.75rem; }
+.steps li {
+  counter-increment: step;
   display: flex;
-  flex-direction: column;
-  gap: 2rem;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-body);
 }
-.header-section {
+.steps li::before {
+  content: counter(step);
   display: flex;
   align-items: center;
-  gap: 2rem;
-}
-.back-btn {
-  padding: 0.75rem 1.5rem;
-  font-size: 1rem;
-}
-.mode-tabs {
-  display: flex;
-  gap: 1rem;
-  background: var(--bg-card);
-  padding: 0.5rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  width: fit-content;
-}
-.mode-btn {
-  padding: 1rem 1.75rem;
-  font-size: 1.1rem;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary-text);
   font-weight: 700;
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: all 0.2s;
+  font-size: 0.9rem;
 }
-.mode-btn.active {
-  background: var(--primary);
-  color: #fff;
-}
-.grid-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2.5rem;
-}
-.steps-list {
-  padding-left: 1.5rem;
-  font-size: 1.2rem;
-  line-height: 2;
-  margin: 1.5rem 0 2.5rem;
-}
-.scan-btn {
-  width: 100%;
-  padding: 1.25rem;
-  font-size: 1.2rem;
-}
-.id-subtitle {
-  color: var(--text-muted);
-  margin-bottom: 1.5rem;
-}
-.id-steps {
+
+.id-steps { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem; }
+.id-step {
   display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  margin-bottom: 2rem;
-}
-.id-step-box {
-  display: flex;
-  gap: 1.25rem;
-  padding: 1.25rem;
-  background: var(--bg-input);
-  border: 2px solid var(--border);
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
+  transition: border-color var(--transition), background var(--transition);
 }
-.id-step-box.active {
-  border-color: var(--accent);
-}
-.id-step-box.done {
-  border-color: var(--success);
-  background: rgba(16, 185, 129, 0.1);
-}
-.step-num {
+.id-step.active { border-color: var(--primary); background: var(--primary-soft); }
+.id-step.done { border-color: var(--border); background: var(--success-soft); }
+.num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 36px;
   height: 36px;
   border-radius: 50%;
   background: var(--primary);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 1.1rem;
+  color: var(--on-primary);
+  font-weight: 700;
 }
-.mini-btn {
-  margin-top: 0.75rem;
-  padding: 0.6rem 1rem;
-  font-size: 0.95rem;
-}
-.scan-preview-box {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  min-height: 500px;
-}
-.preview-display {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
-}
+.done .num { background: var(--success); }
+.body { flex: 1; min-width: 150px; }
+
 .preview-img {
   width: 100%;
-  max-height: 480px;
+  max-height: 400px;
   object-fit: contain;
+  background: #eef1f6;
   border-radius: var(--radius-md);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-  border: 1px solid var(--border);
-  background: #fff;
 }
-.preview-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-.cost-tag {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--accent);
-}
-.action-btn-group {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  flex-wrap: wrap;
-  flex: 1;
-  justify-content: flex-end;
-}
-.action-btn-group .kiosk-btn {
-  flex: 1;
-  min-width: 200px;
-}
-
-@media (max-width: 900px) {
-  .grid-layout {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-  .mode-tabs {
-    width: 100%;
-    flex-direction: column;
-  }
-  .mode-btn {
-    width: 100%;
-  }
-  .preview-footer {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1rem;
-  }
-  .action-btn-group {
-    flex-direction: column;
-    width: 100%;
-  }
-  .action-btn-group .kiosk-btn {
-    width: 100%;
-    text-align: center;
-    justify-content: center;
-  }
+.fee { margin: 0.5rem 0 1rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.actions .kiosk-btn { flex: 1; }
+.tall { min-height: 380px; }
+@media (max-width: 700px) {
+  .tall { min-height: 240px; }
 }
 </style>

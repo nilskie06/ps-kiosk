@@ -1,123 +1,111 @@
 <template>
-  <div class="machine-container">
-    <h2>🖥️ Hardware Status & Diagnostics</h2>
-    
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <h1>Machine status</h1>
+        <p>Hardware connections and printer selection</p>
+      </div>
+    </div>
+
     <!-- Overall Operational Status -->
-    <div class="kiosk-card status-card">
-      <h3>System Overview</h3>
-      <div class="status-row">
-        <span>Kiosk Overall Operational Status:</span>
-        <span class="badge badge-online">● Online & Operational</span>
-      </div>
-      <div class="status-row">
-        <span>Active Printer Model:</span>
-        <span class="val highlight">{{ activePrinterName }}</span>
-      </div>
-      <div class="status-row">
-        <span>Scanner Connection (SANE):</span>
-        <span class="val">Connected (Mock SANE Flatbed)</span>
-      </div>
-      <div class="status-row">
-        <span>Coin Acceptor Interface:</span>
-        <span class="val">Active (Serial / Pulse Interface)</span>
+    <div class="kiosk-card">
+      <h3 class="card-title">System overview</h3>
+      <div class="detail-list">
+        <div class="detail-row">
+          <span>Operational status</span>
+          <span class="badge badge-online">Online</span>
+        </div>
+        <div class="detail-row">
+          <span>Active printer</span>
+          <strong>{{ activePrinterName }}</strong>
+        </div>
+        <div class="detail-row">
+          <span>Scanner (SANE)</span>
+          <strong>Connected (Mock SANE Flatbed)</strong>
+        </div>
+        <div class="detail-row">
+          <span>Coin acceptor</span>
+          <strong>Active (Serial / Pulse Interface)</strong>
+        </div>
       </div>
     </div>
 
     <!-- Available Printer Hardware Selector Card -->
-    <div class="kiosk-card printer-selector-card">
-      <div class="card-header">
+    <div class="kiosk-card">
+      <div class="card-head">
         <div>
-          <h3>📡 Select Kiosk Printer (Wireless & Local)</h3>
-          <p class="sub">Choose or add a Wireless Wi-Fi printer (AirPrint / IPP) or USB printer</p>
+          <h3 class="card-title">Kiosk printer</h3>
+          <p class="muted">Choose or add a Wi-Fi (AirPrint / IPP) or USB printer</p>
         </div>
-        <div class="header-btns">
-          <button class="kiosk-btn kiosk-btn-secondary" @click="showAddForm = !showAddForm">
-            {{ showAddForm ? 'Close Add Form' : '➕ Add Wireless Printer' }}
+        <div class="btns">
+          <button class="kiosk-btn kiosk-btn-secondary kiosk-btn-sm" @click="showAddForm = !showAddForm">
+            <Icon :name="showAddForm ? 'x' : 'plus'" :size="18" />
+            {{ showAddForm ? 'Close form' : 'Add wireless printer' }}
           </button>
-          <button class="kiosk-btn kiosk-btn-secondary refresh-btn" @click="loadPrinters">
-            🔄 Refresh
+          <button class="kiosk-btn kiosk-btn-secondary kiosk-btn-sm" @click="loadPrinters">
+            <Icon name="refresh" :size="18" /> Refresh
           </button>
         </div>
       </div>
 
       <!-- Add Custom Wireless Printer Form -->
-      <div class="add-network-box" v-if="showAddForm">
-        <h4>📶 Connect New Wireless / Wi-Fi Printer</h4>
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Printer Name / Model</label>
-            <input type="text" v-model="netPrinterName" placeholder="e.g. Epson EcoTank L3250" />
-          </div>
-          <div class="form-group">
-            <label>IP Address / Hostname</label>
-            <input type="text" v-model="netIpAddress" placeholder="e.g. 192.168.1.120" />
-          </div>
-          <div class="form-group">
-            <label>Wireless Protocol</label>
-            <select v-model="netProtocol">
-              <option value="IPP (AirPrint)">IPP / AirPrint (Standard Wi-Fi Wireless)</option>
-              <option value="Bluetooth (RFCOMM / SDP)">Bluetooth (RFCOMM / SDP Wireless Connection)</option>
-              <option value="USB Cable (CUPS Direct)">USB Direct Cable Connection</option>
-              <option value="Socket / JetDirect">Socket / HP JetDirect (Port 9100)</option>
-              <option value="LPD / LPR">LPD / LPR Remote Queue</option>
-            </select>
-          </div>
-          <div class="form-group btn-group">
-            <button class="kiosk-btn kiosk-btn-primary add-submit-btn" @click="addWirelessPrinter">
-              Add Wireless Printer →
-            </button>
-          </div>
+      <div class="add-box" v-if="showAddForm">
+        <div class="field">
+          <label>Printer name / model</label>
+          <input type="text" v-model="netPrinterName" placeholder="e.g. Epson EcoTank L3250" />
         </div>
+        <div class="field">
+          <label>IP address / hostname</label>
+          <input type="text" v-model="netIpAddress" placeholder="e.g. 192.168.1.120" />
+        </div>
+        <div class="field">
+          <label>Protocol</label>
+          <select v-model="netProtocol">
+            <option value="IPP (AirPrint)">IPP / AirPrint (Standard Wi-Fi Wireless)</option>
+            <option value="Bluetooth (RFCOMM / SDP)">Bluetooth (RFCOMM / SDP Wireless Connection)</option>
+            <option value="USB Cable (CUPS Direct)">USB Direct Cable Connection</option>
+            <option value="Socket / JetDirect">Socket / HP JetDirect (Port 9100)</option>
+            <option value="LPD / LPR">LPD / LPR Remote Queue</option>
+          </select>
+        </div>
+        <button class="kiosk-btn kiosk-btn-primary" @click="addWirelessPrinter">Add printer</button>
       </div>
 
       <!-- Printers List -->
-      <div class="printer-list">
-        <div 
-          v-for="printer in printers" 
-          :key="printer.id" 
-          class="printer-item"
+      <div class="printers">
+        <div
+          v-for="printer in printers"
+          :key="printer.id"
+          class="printer"
           :class="{ selected: selectedPrinterId === printer.id }"
           @click="selectedPrinterId = printer.id">
-          
-          <div class="printer-radio">
-            <input 
-              type="radio" 
-              :id="printer.id" 
-              name="printer_selection" 
-              :value="printer.id" 
-              v-model="selectedPrinterId" />
-          </div>
+          <input type="radio" :id="printer.id" name="printer_selection" :value="printer.id" v-model="selectedPrinterId" />
 
-          <div class="printer-details">
-            <div class="title-row">
+          <div class="details">
+            <div class="title">
               <h4>{{ printer.name }}</h4>
-              <span class="type-tag">{{ printer.type }}</span>
+              <span class="type">{{ printer.type }}</span>
             </div>
-            <div class="meta-row">
-              <span>IP / Port: <strong>{{ printer.ip_address || 'Local (USB)' }}</strong></span>
-              <span>Protocol: <strong>{{ printer.protocol || 'CUPS' }}</strong></span>
-            </div>
+            <p class="muted">{{ printer.ip_address || 'Local (USB)' }} · {{ printer.protocol || 'CUPS' }}</p>
           </div>
 
-          <div class="printer-status">
-            <span class="badge badge-online" v-if="printer.status === 'ready'">● Connected</span>
+          <div class="status">
+            <span class="type" v-if="activePrinterId === printer.id">Active</span>
+            <span class="badge badge-online" v-if="printer.status === 'ready'">Connected</span>
             <span class="badge badge-error" v-else>Offline</span>
-            <span class="active-tag" v-if="activePrinterId === printer.id">Active Kiosk Printer</span>
           </div>
         </div>
       </div>
 
-      <div class="action-footer">
-        <button 
-          class="kiosk-btn kiosk-btn-secondary test-print-btn"
-          @click="testActivePrinter">
-          🖨️ Send Test Print Page
+      <div class="footer">
+        <button class="kiosk-btn kiosk-btn-secondary" @click="testActivePrinter">
+          <Icon name="printer" /> Send test page
         </button>
-        <button 
-          class="kiosk-btn kiosk-btn-primary save-printer-btn"
+        <button
+          class="kiosk-btn kiosk-btn-primary"
           :disabled="selectedPrinterId === activePrinterId || isSaving"
           @click="savePrinterSelection">
-          {{ isSaving ? 'Saving Selection...' : 'Set Selected Printer as Active Kiosk Printer →' }}
+          {{ isSaving ? 'Saving…' : 'Set as active printer' }}
         </button>
       </div>
     </div>
@@ -220,166 +208,51 @@ onMounted(loadPrinters)
 </script>
 
 <style scoped>
-.machine-container {
+.card-head .card-title { margin-bottom: 0.15rem; }
+.btns { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.add-box {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  align-items: end;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding: 1.25rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.printers { display: flex; flex-direction: column; gap: 0.6rem; }
+.printer {
   display: flex;
-  flex-direction: column;
-  gap: 2rem;
-}
-.status-card h3 {
-  font-size: 1.4rem;
-  color: var(--accent);
-  margin-bottom: 0.5rem;
-}
-.status-card {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-.status-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--border);
-  font-size: 1.1rem;
-}
-.highlight {
-  font-weight: 700;
-  color: var(--accent);
-}
-.printer-selector-card {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-.card-header {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 1rem;
-}
-.header-btns {
-  display: flex;
-  gap: 1rem;
-}
-.card-header h3 {
-  font-size: 1.4rem;
-  color: var(--accent);
-}
-.sub {
-  color: var(--text-muted);
-  font-size: 0.95rem;
-}
-.refresh-btn {
-  padding: 0.65rem 1.25rem;
-  font-size: 0.95rem;
-}
-.add-network-box {
-  background: rgba(30, 41, 59, 0.9);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-md);
-  padding: 1.5rem;
-  margin-bottom: 1rem;
-}
-.add-network-box h4 {
-  font-size: 1.2rem;
-  color: var(--accent);
-  margin-bottom: 1rem;
-}
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1.25rem;
-  align-items: flex-end;
-}
-.form-group label {
-  display: block;
-  font-size: 0.95rem;
-  color: var(--text-muted);
-  margin-bottom: 0.5rem;
-}
-.add-submit-btn {
-  padding: 1rem;
-  font-size: 1rem;
-  width: 100%;
-}
-.printer-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-.printer-item {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  padding: 1.25rem;
-  background: var(--bg-input);
-  border: 2px solid var(--border);
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: border-color var(--transition), background var(--transition);
 }
-.printer-item:hover {
-  border-color: var(--accent);
-}
-.printer-item.selected {
-  border-color: var(--primary);
-  background: rgba(37, 99, 235, 0.15);
-}
-.printer-radio input {
-  width: 22px;
-  height: 22px;
-  cursor: pointer;
-}
-.printer-details {
-  flex: 1;
-}
-.title-row {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-.title-row h4 {
-  font-size: 1.2rem;
+.printer:hover { border-color: var(--primary-border); }
+.printer.selected { border-color: var(--primary); background: var(--primary-soft); }
+.details { flex: 1; min-width: 200px; }
+.title { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; }
+.title h4 { font-size: 1.02rem; }
+.type {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--primary-border);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--primary);
+  font-size: 0.75rem;
   font-weight: 700;
 }
-.type-tag {
-  background: rgba(6, 182, 212, 0.2);
-  color: var(--accent);
-  padding: 0.2rem 0.6rem;
-  border-radius: 0.25rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-.meta-row {
-  display: flex;
-  gap: 2rem;
-  color: var(--text-muted);
-  font-size: 0.95rem;
-  margin-top: 0.35rem;
-}
-.printer-status {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.5rem;
-}
-.active-tag {
-  background: var(--success);
-  color: #fff;
-  font-size: 0.8rem;
-  font-weight: 700;
-  padding: 0.25rem 0.6rem;
-  border-radius: 1rem;
-}
-.action-footer {
-  margin-top: 1rem;
-  display: flex;
-  justify-content: flex-end;
-}
-.save-printer-btn {
-  padding: 1rem 2rem;
-  font-size: 1.1rem;
+.status { display: flex; align-items: center; gap: 0.6rem; }
+.footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+@media (max-width: 640px) {
+  .btns, .btns .kiosk-btn, .footer .kiosk-btn { width: 100%; }
+  .add-box { grid-template-columns: minmax(0, 1fr); padding: 1rem; }
+  .printer { padding: 0.9rem; gap: 0.75rem; }
+  .details { min-width: 0; flex-basis: 70%; }
 }
 </style>

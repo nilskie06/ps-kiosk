@@ -1,145 +1,145 @@
 <template>
-  <div class="upload-container">
-    <div class="header-section">
-      <router-link to="/" class="kiosk-btn kiosk-btn-secondary back-btn">← Back</router-link>
-      <h2>📁 Select Document to Print</h2>
+  <div class="page">
+    <div class="page-header with-back">
+      <router-link to="/" class="kiosk-btn kiosk-btn-ghost back-btn"><Icon name="arrow-left" /> Back</router-link>
+      <div>
+        <h1>Select a document to print</h1>
+        <p>Choose where your file is coming from</p>
+      </div>
     </div>
 
     <!-- Mode Selector Tabs -->
-    <div class="upload-tabs">
-      <button 
-        class="tab-btn" 
-        :class="{ active: activeTab === 'local' }" 
-        @click="activeTab = 'local'">
-        💻 Browse Local File
+    <div class="segmented tabs">
+      <button class="segment row" :class="{ active: activeTab === 'local' }" @click="activeTab = 'local'">
+        <Icon name="file" /> Local file
       </button>
-      <button 
-        class="tab-btn" 
-        :class="{ active: activeTab === 'usb' }" 
-        @click="fetchUsbFiles">
-        🔌 USB Drive
+      <button class="segment row" :class="{ active: activeTab === 'usb' }" @click="fetchUsbFiles">
+        <Icon name="usb" /> USB drive
       </button>
-      <button 
-        class="tab-btn" 
-        :class="{ active: activeTab === 'bluetooth' }" 
-        @click="fetchBluetoothDevices">
-        📶 Bluetooth
+      <button class="segment row" :class="{ active: activeTab === 'bluetooth' }" @click="fetchBluetoothDevices">
+        <Icon name="bluetooth" /> Bluetooth
       </button>
-      <button 
-        class="tab-btn" 
-        :class="{ active: activeTab === 'airdrop' }" 
-        @click="activeTab = 'airdrop'">
-        📲 AirDrop Transfer
+      <button class="segment row" :class="{ active: activeTab === 'airdrop' }" @click="activeTab = 'airdrop'">
+        <Icon name="airdrop" /> AirDrop
       </button>
     </div>
 
-    <div class="upload-card kiosk-card">
+    <div class="kiosk-card">
       <!-- Hidden Global File Input -->
       <input type="file" ref="fileInput" class="hidden-input" @change="onFileSelected" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" />
 
       <!-- TAB 1: Local / USB File Picker -->
-      <div v-if="activeTab === 'local'" class="tab-content">
+      <div v-if="activeTab === 'local'">
         <div class="drop-zone" @click="triggerFileInput">
-          <span class="upload-icon">📄</span>
-          <h3>Tap here to browse file</h3>
-          <p>Supports PDF, DOCX, PNG, JPG (Max 50MB)</p>
+          <span class="icon-tile"><Icon name="upload" :size="28" /></span>
+          <h3>Tap to browse files</h3>
+          <p>PDF, DOCX, PNG or JPG · up to 50 MB</p>
         </div>
       </div>
 
       <!-- TAB 2: USB Drive File Scanner -->
-      <div v-else-if="activeTab === 'usb'" class="tab-content">
-        <div class="section-title">
-          <h3>🔌 Inserted USB Flash Drive Files</h3>
-          <button class="kiosk-btn kiosk-btn-secondary refresh-btn" @click="fetchUsbFiles">🔄 Refresh USB</button>
+      <div v-else-if="activeTab === 'usb'">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Files on USB drive</h3>
+            <p class="muted">Insert your flash drive into the kiosk USB port</p>
+          </div>
+          <button class="kiosk-btn kiosk-btn-secondary kiosk-btn-sm" @click="fetchUsbFiles">
+            <Icon name="refresh" :size="18" /> Refresh
+          </button>
         </div>
-        <p class="tab-hint">Insert your USB Flash Drive into the kiosk USB port</p>
-        
-        <div v-if="usbFiles.length > 0" class="file-list-grid">
-          <div 
-            v-for="item in usbFiles" 
-            :key="item.name" 
-            class="file-item-card"
+
+        <div v-if="usbFiles.length > 0" class="file-list">
+          <div
+            v-for="item in usbFiles"
+            :key="item.name"
+            class="file-row"
             :class="{ selected: selectedUsbFile === item.name }"
             @click="selectUsbFileItem(item)">
-            <span class="item-icon">📑</span>
-            <div class="item-info">
+            <span class="icon-tile sm"><Icon name="file" /></span>
+            <div class="info">
               <h4>{{ item.name }}</h4>
               <p>{{ item.size_mb }} MB</p>
             </div>
-            <span class="badge badge-online">USB Drive</span>
+            <span class="badge badge-online">USB</span>
           </div>
         </div>
 
         <div v-else class="empty-state">
-          <span>🔌 No USB drive files detected</span>
-          <p>Plug in your USB flash drive and tap Refresh</p>
+          <span class="icon-tile"><Icon name="usb" :size="28" /></span>
+          <strong>No USB drive files detected</strong>
+          <p>Plug in your flash drive and tap Refresh</p>
         </div>
       </div>
 
       <!-- TAB 3: Bluetooth Connection -->
-      <div v-else-if="activeTab === 'bluetooth'" class="tab-content">
-        <div class="section-title">
-          <h3>📶 Bluetooth Wireless Pairing</h3>
+      <div v-else-if="activeTab === 'bluetooth'">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Bluetooth pairing</h3>
+            <p class="muted">Turn Bluetooth on and set your phone to <strong>discoverable</strong></p>
+          </div>
           <div class="btn-cluster">
-            <button class="kiosk-btn kiosk-btn-primary pair-btn" @click="scanNativeWebBluetooth">📲 Pair Real Phone via Web Bluetooth</button>
-            <button class="kiosk-btn kiosk-btn-secondary refresh-btn" @click="fetchBluetoothDevices">🔄 Scan OS Bluetooth</button>
+            <button class="kiosk-btn kiosk-btn-primary kiosk-btn-sm" @click="scanNativeWebBluetooth">
+              <Icon name="phone" :size="18" /> Pair phone
+            </button>
+            <button class="kiosk-btn kiosk-btn-secondary kiosk-btn-sm" @click="fetchBluetoothDevices">
+              <Icon name="refresh" :size="18" /> Scan again
+            </button>
           </div>
         </div>
-        <p class="tab-hint">Ensure Bluetooth is turned ON and set to <strong>"Discoverable to Nearby Devices"</strong> in your phone settings.</p>
 
-        <div v-if="btDevices.length > 0" class="file-list-grid">
-          <div 
-            v-for="dev in btDevices" 
-            :key="dev.mac" 
-            class="file-item-card"
-            @click="pairBluetoothDevice(dev)">
-            <span class="item-icon">📱</span>
-            <div class="item-info">
+        <div v-if="btDevices.length > 0" class="file-list">
+          <div v-for="dev in btDevices" :key="dev.mac" class="file-row" @click="pairBluetoothDevice(dev)">
+            <span class="icon-tile sm"><Icon name="phone" /></span>
+            <div class="info">
               <h4>{{ dev.name }}</h4>
-              <p>MAC: {{ dev.mac }} • {{ dev.status }}</p>
+              <p>MAC {{ dev.mac }} · {{ dev.status }}</p>
             </div>
-            <button class="kiosk-btn kiosk-btn-primary pair-btn">Pair & Receive File</button>
+            <button class="kiosk-btn kiosk-btn-secondary kiosk-btn-sm">Pair</button>
           </div>
         </div>
 
         <div v-else class="empty-state">
-          <span>📶 Scanning for Bluetooth devices...</span>
-          <p>Make sure Bluetooth is turned ON and discoverable on your smartphone or laptop</p>
+          <span class="icon-tile"><Icon name="bluetooth" :size="28" /></span>
+          <strong>Searching for devices…</strong>
+          <p>Make sure Bluetooth is on and discoverable</p>
         </div>
       </div>
 
       <!-- TAB 4: AirDrop Wireless Transfer -->
-      <div v-else-if="activeTab === 'airdrop'" class="tab-content">
-        <div class="section-title">
-          <h3>📲 AirDrop Direct Receive</h3>
-          <button class="kiosk-btn kiosk-btn-secondary refresh-btn" @click="triggerAirDropDrop">
-            📁 Open Received Downloads Folder
+      <div v-else-if="activeTab === 'airdrop'">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Receive via AirDrop</h3>
+            <p class="muted">Select your file, then <strong>Share → AirDrop → Kiosk</strong></p>
+          </div>
+          <button class="kiosk-btn kiosk-btn-secondary kiosk-btn-sm" @click="triggerAirDropDrop">
+            <Icon name="download" :size="18" /> Open downloads
           </button>
         </div>
-        <p class="tab-hint">On your iPhone, iPad, or Mac: Select your file → tap <strong>Share</strong> → choose <strong>AirDrop</strong> → pick <strong>Kiosk Node / This Mac</strong>.</p>
-        
-        <div class="drop-zone airdrop-zone" @click="triggerAirDropDrop">
-          <span class="upload-icon">🍏</span>
-          <h3>Ready to Receive via AirDrop</h3>
-          <p>AirDrop is active on this station. Send your document or click here to load received files.</p>
-          <button class="kiosk-btn kiosk-btn-primary" style="margin-top: 1rem;">
-            📥 Select Received AirDrop File
-          </button>
+
+        <div class="drop-zone" @click="triggerAirDropDrop">
+          <span class="icon-tile"><Icon name="airdrop" :size="28" /></span>
+          <h3>Ready to receive</h3>
+          <p>Send your document, or tap here to load received files</p>
         </div>
       </div>
 
+      <p v-if="isCounting" class="muted counting" role="status">Counting pages…</p>
+
       <!-- Selected File Bar & Continue Button -->
-      <div v-if="kiosk.file" class="selected-file-info">
-        <span class="file-icon">📄</span>
-        <div class="details">
+      <div v-if="kiosk.file" class="selected-bar">
+        <span class="icon-tile sm success"><Icon name="check" /></span>
+        <div class="info">
           <h4>{{ kiosk.fileName }}</h4>
-          <p>{{ (kiosk.file.size / 1024 / 1024).toFixed(2) }} MB • ~{{ kiosk.pages }} page(s)</p>
+          <p>{{ (kiosk.file.size / 1024 / 1024).toFixed(2) }} MB · {{ kiosk.pages }} page(s)</p>
         </div>
-        <div class="action-btns">
-          <button class="kiosk-btn kiosk-btn-secondary remove-btn" @click="removeSelectedFile" title="Remove selected file">
-            ❌ Remove File
+        <div class="btn-cluster">
+          <button class="kiosk-btn kiosk-btn-danger" @click="removeSelectedFile" title="Remove selected file">
+            <Icon name="x" /> Remove
           </button>
-          <button class="kiosk-btn kiosk-btn-primary continue-btn" @click="goNext">Continue to Print Options →</button>
+          <button class="kiosk-btn kiosk-btn-primary" @click="goNext">Continue <Icon name="arrow-right" /></button>
         </div>
       </div>
     </div>
@@ -171,7 +171,6 @@ const removeSelectedFile = () => {
 }
 
 const triggerAirDropDrop = () => {
-  // Triggers real browser file picker for receiving/selecting AirDrop documents from Downloads
   fileInput.value?.click()
 }
 
@@ -179,12 +178,33 @@ const triggerFileInput = () => {
   fileInput.value?.click()
 }
 
-const onFileSelected = (event: Event) => {
+const isCounting = ref(false)
+
+const onFileSelected = async (event: Event) => {
   const target = event.target as HTMLInputElement
-  if (target.files && target.files[0]) {
-    const selected = target.files[0]
-    const pages = selected.name.endsWith('.pdf') ? 3 : 1
-    kiosk.setFile(selected, pages)
+  const selected = target.files?.[0]
+  if (!selected) return
+  target.value = '' // lets the same file be picked again
+  kiosk.clearFile()
+
+  if (!selected.name.toLowerCase().endsWith('.pdf')) {
+    kiosk.setFile(selected, 1)
+    return
+  }
+
+  isCounting.value = true
+  try {
+    const formData = new FormData()
+    formData.append('file', selected)
+    const res = await api.post('/printer/page-count', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    })
+    kiosk.setFile(selected, res.data.pages)
+  } catch (err: any) {
+    // Never guess a page count: the customer is charged from it
+    showError('Cannot read this PDF', err.response?.data?.detail || 'Please try again or choose another file.')
+  } finally {
+    isCounting.value = false
   }
 }
 
@@ -247,154 +267,51 @@ const goNext = () => {
 </script>
 
 <style scoped>
-.upload-container {
+.hidden-input { display: none; }
+.counting { margin-top: 1.25rem; text-align: center; }
+.tabs { flex-wrap: wrap; }
+.btn-cluster { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.card-head .card-title { margin-bottom: 0.15rem; }
+
+.drop-zone {
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
-}
-.header-section {
-  display: flex;
   align-items: center;
-  gap: 1.5rem;
-}
-.back-btn {
-  padding: 0.75rem 1.5rem;
-  font-size: 1rem;
-}
-.upload-tabs {
-  display: flex;
-  gap: 1rem;
-}
-.tab-btn {
-  flex: 1;
-  padding: 1rem;
-  background: var(--bg-card);
-  border: 2px solid var(--border);
-  color: var(--text-muted);
-  border-radius: var(--radius-md);
-  font-size: 1.05rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.tab-btn.active {
-  background: var(--accent);
-  color: white;
-  border-color: var(--accent);
-}
-.section-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.5rem;
-}
-.tab-hint {
-  color: var(--text-muted);
-  margin-bottom: 1.5rem;
-}
-.drop-zone {
-  border: 3px dashed var(--border);
-  border-radius: var(--radius-lg);
-  padding: 3.5rem 2rem;
+  gap: 0.35rem;
+  padding: 3.5rem 1.5rem;
   text-align: center;
   cursor: pointer;
-  background: rgba(51, 65, 85, 0.2);
-  transition: all 0.2s;
+  background: var(--surface-2);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition), background var(--transition);
 }
-.drop-zone:hover {
-  border-color: var(--accent);
-  background: rgba(51, 65, 85, 0.4);
-}
-.upload-icon {
-  font-size: 4rem;
-}
-.hidden-input {
-  display: none;
-}
-.file-list-grid {
+.drop-zone:hover { border-color: var(--primary); background: var(--primary-soft); }
+.drop-zone .icon-tile { margin-bottom: 0.75rem; }
+.drop-zone h3 { font-size: 1.25rem; }
+.drop-zone p { color: var(--text-body); }
+
+.file-list { display: flex; flex-direction: column; gap: 0.6rem; }
+.file-row, .selected-bar {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 1rem;
-}
-.file-item-card {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  padding: 1.25rem;
-  background: var(--bg-input);
-  border: 2px solid var(--border);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.file-item-card:hover, .file-item-card.selected {
-  border-color: var(--accent);
-  background: rgba(37, 99, 235, 0.15);
-}
-.item-icon {
-  font-size: 2.2rem;
-}
-.item-info {
-  flex: 1;
-}
-.item-info h4 {
-  font-size: 1.15rem;
-  margin-bottom: 0.25rem;
-}
-.pair-btn {
-  padding: 0.65rem 1.25rem;
-  font-size: 0.95rem;
-}
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 3rem;
-  color: var(--text-muted);
-  border: 2px dashed var(--border);
-  border-radius: var(--radius-md);
-  gap: 0.5rem;
-}
-.selected-file-info {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  margin-top: 2rem;
-  padding: 1.5rem;
-  background: rgba(16, 185, 129, 0.15);
-  border: 2px solid var(--success);
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
 }
-.file-icon {
-  font-size: 2.5rem;
-}
-.details {
-  flex: 1;
-}
-.details h4 {
-  font-size: 1.2rem;
-  color: white;
-}
-.details p {
-  color: var(--text-muted);
-}
-.action-btns {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-.remove-btn {
-  background: rgba(239, 68, 68, 0.2);
-  border: 1px solid var(--danger, #ef4444);
-  color: #fca5a5;
-  padding: 0.9rem 1.25rem;
-}
-.remove-btn:hover {
-  background: var(--danger, #ef4444);
-  color: white;
-}
-.continue-btn {
-  padding: 0.9rem 1.75rem;
-  font-size: 1.1rem;
+.file-row { cursor: pointer; transition: border-color var(--transition), background var(--transition); }
+.file-row:hover, .file-row.selected { border-color: var(--primary); background: var(--primary-soft); }
+.info { flex: 1; min-width: 160px; }
+.info h4 { font-size: 1rem; word-break: break-all; }
+.info p { color: var(--text-muted); font-size: 0.85rem; }
+.selected-bar { margin-top: 1.25rem; background: var(--surface-2); }
+@media (max-width: 640px) {
+  .drop-zone { padding: 2.25rem 1rem; }
+  .selected-bar .btn-cluster { width: 100%; }
+  .selected-bar .btn-cluster .kiosk-btn { flex: 1; padding-inline: 0.75rem; }
+  .card-head .btn-cluster, .card-head > .kiosk-btn { width: 100%; }
+  .card-head .btn-cluster .kiosk-btn { flex: 1; }
 }
 </style>

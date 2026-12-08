@@ -89,6 +89,11 @@ export const useKioskStore = defineStore('kiosk', {
       this.pages = estimatedPages
       this.calculateTotalCost()
     },
+    // Makes a finished scan the document to be printed
+    async useScannedPage(scanId: string) {
+      const res = await api.get(`/scanner/page/${scanId}`, { responseType: 'blob' })
+      this.setFile(new File([res.data], `${scanId}.png`, { type: 'image/png' }), 1)
+    },
     clearFile() {
       this.file = null
       this.fileName = ''

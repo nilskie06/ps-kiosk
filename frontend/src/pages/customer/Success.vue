@@ -1,37 +1,37 @@
 <template>
-  <div class="success-container">
-    <div class="kiosk-card success-card">
-      <div class="check-icon">✅</div>
-      <h2>Transaction Completed!</h2>
-      <p class="desc">Please collect your documents and any change from the tray below.</p>
+  <div class="center-stage">
+    <div class="kiosk-card page success-card">
+      <div class="check"><Icon name="check" :size="44" :stroke="2.5" /></div>
+      <div>
+        <h2>Transaction complete</h2>
+        <p class="muted">Please collect your documents and any change from the tray below</p>
+      </div>
 
-      <div class="receipt-box">
-        <div class="receipt-row">
-          <span>Transaction ID:</span>
+      <div class="receipt detail-list">
+        <div class="detail-row">
+          <span>Transaction ID</span>
           <strong>{{ kiosk.transactionCode || 'TX-9481A' }}</strong>
         </div>
-        <div class="receipt-row">
-          <span>Service:</span>
-          <strong>{{ kiosk.serviceType === 'scan' ? 'Document Scan' : 'Print Job' }}</strong>
+        <div class="detail-row">
+          <span>Service</span>
+          <strong>{{ kiosk.serviceType === 'scan' ? 'Document scan' : kiosk.serviceType === 'photocopy' ? 'Photocopy' : 'Print job' }}</strong>
         </div>
-        <div class="receipt-row">
-          <span>Amount Paid:</span>
+        <div class="detail-row">
+          <span>Amount paid</span>
           <strong>{{ kiosk.currencySymbol }}{{ kiosk.calculatedCost.toFixed(2) }}</strong>
         </div>
       </div>
 
-      <div class="action-buttons">
+      <div class="actions">
         <template v-if="kiosk.serviceType === 'scan'">
-          <button class="kiosk-btn kiosk-btn-secondary print-btn" @click="printScannedDoc">
-            🖨️ Print Scanned Document Now
+          <button class="kiosk-btn kiosk-btn-secondary" @click="printScannedDoc">
+            <Icon name="printer" /> Print scanned document
           </button>
-          <button class="kiosk-btn kiosk-btn-secondary qr-btn" @click="goToQr">
-            📱 Download via Mobile QR Code
+          <button class="kiosk-btn kiosk-btn-secondary" @click="goToQr">
+            <Icon name="phone" /> Download via QR code
           </button>
         </template>
-        <button class="kiosk-btn kiosk-btn-primary finish-btn" @click="finish">
-          Done / Return to Home
-        </button>
+        <button class="kiosk-btn kiosk-btn-primary kiosk-btn-lg" @click="finish">Done — return home</button>
       </div>
     </div>
   </div>
@@ -40,15 +40,20 @@
 <script setup lang="ts">
 import { useKioskStore } from '../../stores/kiosk'
 import { useRouter } from 'vue-router'
+import { showError } from '../../utils/swal'
 
 const kiosk = useKioskStore()
 const router = useRouter()
 
-const printScannedDoc = () => {
+const printScannedDoc = async () => {
   kiosk.serviceType = 'print'
-  kiosk.fileName = `Scanned_Doc_${kiosk.transactionCode || 'SCAN-01'}.pdf`
-  kiosk.pages = 1
-  kiosk.calculateTotalCost()
+  try {
+    await kiosk.useScannedPage(kiosk.transactionCode)
+  } catch (err) {
+    console.error('Failed to load the scanned page', err)
+    showError('Scan not available', 'Please scan your document again.')
+    return
+  }
   router.push('/preview')
 }
 
@@ -63,91 +68,25 @@ const finish = () => {
 </script>
 
 <style scoped>
-.success-container {
+.success-card { align-items: center; width: 100%; max-width: 520px; padding: 2.5rem; text-align: center; }
+.check {
   display: flex;
+  align-items: center;
   justify-content: center;
-  align-items: center;
-  min-height: 60vh;
-}
-.success-card {
-  text-align: center;
-  padding: 4rem 3rem;
-  max-width: 600px;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.check-icon {
-  font-size: 5rem;
-  margin-bottom: 1.5rem;
-}
-.success-card h2 {
-  font-size: 2.2rem;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--success-soft);
   color: var(--success);
-  margin-bottom: 0.5rem;
 }
-.desc {
-  color: var(--text-muted);
-  font-size: 1.1rem;
-  margin-bottom: 2rem;
-}
-.receipt-box {
-  background: var(--bg-input);
-  border-radius: var(--radius-md);
-  padding: 1.5rem;
+h2 { font-size: 1.75rem; margin-bottom: 0.25rem; }
+.receipt {
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  margin-bottom: 2.5rem;
+  padding: 0.25rem 1.25rem;
   text-align: left;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
 }
-.receipt-row {
-  display: flex;
-  justify-content: space-between;
-  font-size: 1.1rem;
-}
-.action-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  width: 100%;
-}
-.action-buttons .kiosk-btn {
-  width: 100%;
-  padding: 1.1rem 1.25rem;
-  font-size: 1.05rem;
-  text-align: center;
-  justify-content: center;
-}
-
-@media (max-width: 640px) {
-  .success-card {
-    padding: 2rem 1.25rem;
-  }
-  .check-icon {
-    font-size: 3.5rem;
-    margin-bottom: 1rem;
-  }
-  .success-card h2 {
-    font-size: 1.75rem;
-  }
-  .desc {
-    font-size: 0.95rem;
-    margin-bottom: 1.5rem;
-  }
-  .receipt-box {
-    padding: 1.1rem;
-    gap: 0.75rem;
-    margin-bottom: 1.75rem;
-  }
-  .receipt-row {
-    font-size: 0.95rem;
-  }
-  .action-buttons .kiosk-btn {
-    padding: 1rem 1rem;
-    font-size: 0.95rem;
-  }
-}
+.actions { display: flex; flex-direction: column; gap: 0.75rem; width: 100%; }
 </style>

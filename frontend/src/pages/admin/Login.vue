@@ -1,30 +1,35 @@
 <template>
-  <div class="login-container">
-    <div class="kiosk-card login-card">
-      <h2>🔐 Admin Portal Login</h2>
-      <p class="subtitle">Enter your kiosk operator credentials</p>
+  <div class="center-stage">
+    <div class="kiosk-card page login-card">
+      <div class="head">
+        <span class="icon-tile"><Icon name="lock" :size="26" /></span>
+        <h2>Admin sign in</h2>
+        <p class="muted">Enter your kiosk operator credentials</p>
+      </div>
 
-      <form @submit.prevent="handleLogin" class="login-form">
-        <div class="form-group">
+      <form @submit.prevent="handleLogin" class="form">
+        <div class="field">
           <label>Username</label>
           <input type="text" v-model="username" placeholder="admin" required />
         </div>
 
-        <div class="form-group">
+        <div class="field">
           <label>Password</label>
           <input type="password" v-model="password" placeholder="••••••••" required />
         </div>
 
-        <p v-if="errorMsg" class="error-text">{{ errorMsg }}</p>
+        <p v-if="errorMsg" class="error"><Icon name="alert" :size="18" /> {{ errorMsg }}</p>
 
-        <button type="submit" class="kiosk-btn kiosk-btn-primary submit-btn">
-          Login to Dashboard →
+        <button
+          type="submit"
+          class="kiosk-btn kiosk-btn-primary btn-block"
+          :class="{ 'is-loading': isLoggingIn }"
+          :disabled="isLoggingIn">
+          {{ isLoggingIn ? '' : 'Sign in' }}
         </button>
       </form>
 
-      <div class="demo-credentials">
-        <p>Default credentials: <strong>admin</strong> / <strong>admin123</strong></p>
-      </div>
+      <p class="demo">Default: <strong>admin</strong> / <strong>admin123</strong></p>
     </div>
   </div>
 </template>
@@ -38,12 +43,14 @@ import api from '../../services/api'
 const username = ref('admin')
 const password = ref('admin123')
 const errorMsg = ref('')
+const isLoggingIn = ref(false)
 
 const auth = useAuthStore()
 const router = useRouter()
 
 const handleLogin = async () => {
   errorMsg.value = ''
+  isLoggingIn.value = true
   try {
     const res = await api.post('/auth/login', {
       username: username.value,
@@ -53,58 +60,26 @@ const handleLogin = async () => {
     router.push('/admin/dashboard')
   } catch (err: any) {
     errorMsg.value = err.response?.data?.detail || 'Invalid username or password'
+  } finally {
+    isLoggingIn.value = false
   }
 }
 </script>
 
 <style scoped>
-.login-container {
+.login-card { width: 100%; max-width: 420px; padding: 2.5rem; }
+.head { text-align: center; }
+.head h2 { margin: 1rem 0 0.25rem; font-size: 1.5rem; }
+.form { display: flex; flex-direction: column; gap: 1.1rem; }
+.error {
   display: flex;
-  justify-content: center;
   align-items: center;
-  min-height: 80vh;
-}
-.login-card {
-  width: 100%;
-  max-width: 450px;
-  padding: 3rem 2.5rem;
-}
-.login-card h2 {
-  font-size: 1.8rem;
-  margin-bottom: 0.5rem;
-}
-.subtitle {
-  color: var(--text-muted);
-  margin-bottom: 2rem;
-}
-.login-form {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-.form-group {
-  display: flex;
-  flex-direction: column;
   gap: 0.5rem;
-}
-.form-group label {
-  font-weight: 600;
-  color: var(--text-muted);
-}
-.error-text {
+  padding: 0.7rem 0.9rem;
+  background: var(--danger-soft);
+  border-radius: var(--radius-sm);
   color: var(--danger);
-  font-size: 0.95rem;
-}
-.submit-btn {
-  width: 100%;
-  margin-top: 1rem;
-}
-.demo-credentials {
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--border);
-  text-align: center;
   font-size: 0.9rem;
-  color: var(--text-muted);
 }
+.demo { padding-top: 1.25rem; border-top: 1px solid var(--border); text-align: center; font-size: 0.85rem; color: var(--text-muted); }
 </style>

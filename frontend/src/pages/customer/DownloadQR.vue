@@ -1,23 +1,19 @@
 <template>
-  <div class="download-qr-container">
-    <div class="kiosk-card qr-card">
-      <div class="header">
-        <h2>📱 Download Scanned Document</h2>
-        <p>Scan the QR Code below with your mobile phone camera to download your document directly</p>
+  <div class="center-stage">
+    <div class="kiosk-card page qr-card">
+      <div>
+        <h2>Download your scan</h2>
+        <p class="muted">Point your phone camera at the QR code</p>
       </div>
 
       <div class="qr-box">
         <img :src="qrImageUrl" alt="Scan Download QR Code" class="qr-img" />
-        <p class="scan-id-text">Scan ID: <strong>{{ kiosk.transactionCode || 'SCAN-88192' }}</strong></p>
       </div>
+      <p class="muted">Scan ID <strong>{{ kiosk.transactionCode || 'SCAN-88192' }}</strong></p>
 
-      <div class="info-notice">
-        <p>💡 Tip: Link will remain active for 24 hours. Keep your paper receipt for records.</p>
-      </div>
+      <p class="notice">This link is active for 24 hours. Keep your paper receipt for your records.</p>
 
-      <button class="kiosk-btn kiosk-btn-primary finish-btn" @click="finish">
-        Done / Return to Home →
-      </button>
+      <button class="kiosk-btn kiosk-btn-primary kiosk-btn-lg btn-block" @click="finish">Done — return home</button>
     </div>
   </div>
 </template>
@@ -42,57 +38,16 @@ const finish = () => {
 </script>
 
 <style scoped>
-.download-qr-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 65vh;
-}
-.qr-card {
-  text-align: center;
-  padding: 3rem 2.5rem;
-  max-width: 550px;
+.qr-card { align-items: center; width: 100%; max-width: 480px; padding: 2.5rem; text-align: center; gap: 1.25rem; }
+h2 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+.qr-box { padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); }
+.qr-img { display: block; width: 220px; height: 220px; }
+.notice {
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
-}
-.header h2 {
-  font-size: 2rem;
-  color: var(--accent);
-  margin-bottom: 0.5rem;
-}
-.header p {
-  color: var(--text-muted);
-  font-size: 1.05rem;
-}
-.qr-box {
-  background: #ffffff;
-  padding: 1.5rem;
+  padding: 0.85rem 1rem;
+  background: var(--primary-soft);
   border-radius: var(--radius-md);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
-}
-.qr-img {
-  width: 220px;
-  height: 220px;
-}
-.scan-id-text {
-  color: #1e293b;
-  font-size: 0.95rem;
-}
-.info-notice {
-  background: var(--bg-input);
-  padding: 1rem 1.25rem;
-  border-radius: var(--radius-md);
-  color: var(--text-muted);
-  font-size: 0.95rem;
-}
-.finish-btn {
-  width: 100%;
+  color: var(--text-body);
+  font-size: 0.9rem;
 }
 </style>

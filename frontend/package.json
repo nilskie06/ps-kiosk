@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "axios": "^1.6.8",
+    "pdfjs-dist": "^4.10.38",
     "pinia": "^2.1.7",
     "sweetalert2": "^11.26.25",
     "vue": "^3.4.21",

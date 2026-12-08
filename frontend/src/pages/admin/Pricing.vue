@@ -1,61 +1,58 @@
 <template>
-  <div class="pricing-container">
-    <h2>🏷️ Service Pricing Configuration</h2>
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <h1>Pricing</h1>
+        <p>Set the price per page for each service</p>
+      </div>
+    </div>
 
     <!-- Global Currency Control Card -->
-    <div class="kiosk-card currency-card">
-      <div class="currency-header">
-        <div>
-          <h3>System Currency Setting</h3>
-          <p class="sub">Select or type the currency code and symbol for kiosk pricing display</p>
-        </div>
-        <div class="currency-controls">
-          <select v-model="selectedCurrency" @change="onPresetChange">
-            <option value="PHP|₱">₱ PHP (Philippine Peso)</option>
-            <option value="USD|$">$ USD (US Dollar)</option>
-            <option value="EUR|€">€ EUR (Euro)</option>
-            <option value="JPY|¥">¥ JPY (Japanese Yen)</option>
-            <option value="GBP|£">£ GBP (British Pound)</option>
-          </select>
-          <button class="kiosk-btn kiosk-btn-primary apply-btn" @click="applyGlobalCurrency">
-            Apply Currency to All →
-          </button>
-        </div>
+    <div class="kiosk-card currency">
+      <div>
+        <h3 class="card-title">System currency</h3>
+        <p class="muted">Applied to all prices shown on the kiosk</p>
+      </div>
+      <div class="controls">
+        <select v-model="selectedCurrency" @change="onPresetChange">
+          <option value="PHP|₱">₱ PHP (Philippine Peso)</option>
+          <option value="USD|$">$ USD (US Dollar)</option>
+          <option value="EUR|€">€ EUR (Euro)</option>
+          <option value="JPY|¥">¥ JPY (Japanese Yen)</option>
+          <option value="GBP|£">£ GBP (British Pound)</option>
+        </select>
+        <button class="kiosk-btn kiosk-btn-primary" @click="applyGlobalCurrency">Apply to all</button>
       </div>
     </div>
 
     <!-- Pricing Rates Table -->
-    <div class="kiosk-card">
+    <div class="kiosk-card table-card">
       <table class="data-table">
         <thead>
           <tr>
-            <th>Service Type</th>
-            <th>Paper Size</th>
-            <th>Price Per Page</th>
-            <th>Currency Code</th>
-            <th>Action</th>
+            <th>Service</th>
+            <th>Paper size</th>
+            <th>Price per page</th>
+            <th>Currency</th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="item in prices" :key="item.id">
-            <td>
+            <td data-label="Service" class="wide">
               <strong>{{ formatServiceType(item.service_type) }}</strong>
-              <span class="raw-type">({{ item.service_type }})</span>
+              <div class="muted raw">{{ item.service_type }}</div>
             </td>
-            <td>{{ item.paper_size }}</td>
-            <td>
-              <div class="price-input-wrapper">
-                <span class="currency-symbol">{{ getSymbol(item.currency) }}</span>
-                <input type="number" step="0.25" v-model.number="item.price_per_page" style="width: 120px" />
+            <td data-label="Paper size">{{ item.paper_size }}</td>
+            <td data-label="Price per page">
+              <div class="price">
+                <span>{{ getSymbol(item.currency) }}</span>
+                <input type="number" step="0.25" v-model.number="item.price_per_page" />
               </div>
             </td>
-            <td>
-              <input type="text" v-model="item.currency" style="width: 100px; text-transform: uppercase;" />
-            </td>
-            <td>
-              <button class="kiosk-btn kiosk-btn-primary save-btn" @click="savePrice(item)">
-                💾 Save
-              </button>
+            <td data-label="Currency"><input type="text" v-model="item.currency" class="code" /></td>
+            <td data-label="" class="wide">
+              <button class="kiosk-btn kiosk-btn-secondary kiosk-btn-sm" @click="savePrice(item)">Save</button>
             </td>
           </tr>
         </tbody>
@@ -72,16 +69,16 @@ const prices = ref<any[]>([])
 const selectedCurrency = ref('PHP|₱')
 
 const formatServiceType = (st: string) => {
-  if (st === 'print_bw') return '🖨️ Print B&W (Single Sided)'
-  if (st === 'print_bw_duplex') return '📄 Print B&W (Back-to-Back Duplex)'
-  if (st === 'print_color') return '🎨 Print Color (Single Sided)'
-  if (st === 'print_color_duplex') return '🌈 Print Color (Back-to-Back Duplex)'
-  if (st === 'scan') return '📠 Standard Document Scan'
-  if (st === 'scan_id_duplex') return '🪪 ID Card 2-in-1 Back-to-Back Scan'
-  if (st === 'photocopy_bw') return '📋 Photocopy B&W (Single Sided)'
-  if (st === 'photocopy_bw_duplex') return '📑 Photocopy B&W (Back-to-Back Duplex)'
-  if (st === 'photocopy_color') return '🎨 Photocopy Color (Single Sided)'
-  if (st === 'photocopy_color_duplex') return '🌈 Photocopy Color (Back-to-Back Duplex)'
+  if (st === 'print_bw') return 'Print B&W (Single Sided)'
+  if (st === 'print_bw_duplex') return 'Print B&W (Back-to-Back Duplex)'
+  if (st === 'print_color') return 'Print Color (Single Sided)'
+  if (st === 'print_color_duplex') return 'Print Color (Back-to-Back Duplex)'
+  if (st === 'scan') return 'Standard Document Scan'
+  if (st === 'scan_id_duplex') return 'ID Card 2-in-1 Back-to-Back Scan'
+  if (st === 'photocopy_bw') return 'Photocopy B&W (Single Sided)'
+  if (st === 'photocopy_bw_duplex') return 'Photocopy B&W (Back-to-Back Duplex)'
+  if (st === 'photocopy_color') return 'Photocopy Color (Single Sided)'
+  if (st === 'photocopy_color_duplex') return 'Photocopy Color (Back-to-Back Duplex)'
   return st
 }
 
@@ -146,62 +143,22 @@ onMounted(loadPrices)
 </script>
 
 <style scoped>
-.pricing-container {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
+.currency { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.currency .card-title { margin-bottom: 0.15rem; }
+.controls { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.controls select { width: 250px; }
+.raw { font-size: 0.8rem; }
+.price { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; }
+.price input { width: 110px; min-height: 44px; }
+.code { width: 90px; min-height: 44px; text-transform: uppercase; }
+@media (max-width: 1200px) {
+  .price input { width: 90px; }
+  .code { width: 76px; }
 }
-.currency-card {
-  padding: 1.5rem 2rem;
+@media (max-width: 700px) {
+  .data-table td .kiosk-btn { width: 100%; margin-top: 0.35rem; }
 }
-.currency-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1.5rem;
-  flex-wrap: wrap;
-}
-.currency-header h3 {
-  font-size: 1.3rem;
-  color: var(--accent);
-}
-.sub {
-  color: var(--text-muted);
-  font-size: 0.95rem;
-}
-.currency-controls {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-}
-.currency-controls select {
-  width: 220px;
-}
-.apply-btn {
-  padding: 0.75rem 1.25rem;
-  font-size: 1rem;
-}
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.data-table th, .data-table td {
-  padding: 1.2rem;
-  text-align: left;
-  border-bottom: 1px solid var(--border);
-}
-.price-input-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.currency-symbol {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--accent);
-}
-.save-btn {
-  padding: 0.5rem 1rem;
-  font-size: 0.9rem;
+@media (max-width: 640px) {
+  .controls, .controls select, .controls .kiosk-btn { width: 100%; }
 }
 </style>

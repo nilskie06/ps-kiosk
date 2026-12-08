@@ -1,16 +1,21 @@
 <template>
-  <div class="settings-container">
-    <h2>🔧 System Settings</h2>
+  <div class="page">
+    <div class="page-header">
+      <div>
+        <h1>Settings</h1>
+        <p>System configuration values</p>
+      </div>
+    </div>
 
     <div class="kiosk-card">
-      <div class="setting-item" v-for="item in settings" :key="item.key">
-        <div class="info">
+      <div class="setting" v-for="item in settings" :key="item.key">
+        <div>
           <h4>{{ item.key }}</h4>
-          <p>{{ item.description }}</p>
+          <p class="muted">{{ item.description }}</p>
         </div>
         <div class="control">
-          <input type="text" v-model="item.value" style="width: 250px;" />
-          <button class="kiosk-btn kiosk-btn-primary save-btn" @click="saveSetting(item)">Save</button>
+          <input type="text" v-model="item.value" />
+          <button class="kiosk-btn kiosk-btn-secondary kiosk-btn-sm" @click="saveSetting(item)">Save</button>
         </div>
       </div>
     </div>
@@ -48,32 +53,22 @@ onMounted(loadSettings)
 </script>
 
 <style scoped>
-.settings-container {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-}
-.setting-item {
+.setting {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.25rem 0;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem 0;
   border-bottom: 1px solid var(--border);
 }
-.info h4 {
-  font-size: 1.1rem;
-}
-.info p {
-  color: var(--text-muted);
-  font-size: 0.9rem;
-}
-.control {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-}
-.save-btn {
-  padding: 0.5rem 1rem;
-  font-size: 0.9rem;
+.setting:first-child { padding-top: 0; }
+.setting:last-child { padding-bottom: 0; border-bottom: none; }
+.control { display: flex; align-items: center; gap: 0.75rem; }
+.control input { width: 260px; max-width: 100%; min-height: 44px; }
+@media (max-width: 640px) {
+  .setting > div { width: 100%; }
+  .control input { flex: 1; width: auto; min-width: 0; }
+  .setting h4 { overflow-wrap: anywhere; }
 }
 </style>
